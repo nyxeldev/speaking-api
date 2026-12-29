@@ -1,19 +1,27 @@
-import asyncio
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.routes import speaking, auth
-from app.services.telegram_bot import start_bot
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+
+from app.config import CORS_ORIGINS
+from app.db import init_db
+from app.limiter import limiter
+from app.routes import auth, speaking
+from app.services.auth import seed_admin_if_needed
 
 app = FastAPI(
     title="IELTS Speaking Practice API",
     description="API for admin management and IELTS speaking practice questions",
-    version="1.0.0"
+    version="2.0.0",
 )
+
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Productionda frontend URLni kiriting
-    allow_credentials=True,
+    allow_origins=CORS_ORIGINS,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -21,7 +29,13 @@ app.add_middleware(
 app.include_router(speaking.router)
 app.include_router(auth.router)
 
-# Start the Telegram bot when the app starts
+
 @app.on_event("startup")
 async def startup_event():
-    asyncio.create_task(start_bot())
+    init_db()
+    seed_admin_if_needed()
+
+
+@app.get("/health")
+async def health_check():
+    return {"status": "ok"}
