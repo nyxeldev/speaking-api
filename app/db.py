@@ -3,6 +3,7 @@ from contextlib import contextmanager
 import psycopg2
 
 from app.config import DATABASE_URL
+from app.seed_questions import PART1_QUESTIONS, PART2_QUESTIONS, PART3_QUESTIONS
 
 PART_TABLES = {"part1": "part1_questions", "part2": "part2_questions", "part3": "part3_questions"}
 
@@ -62,27 +63,9 @@ def init_db():
         )
 
         initial_questions = {
-            "part1": [
-                "What is your favorite hobby and why?",
-                "Where are you from, and what is it like?",
-                "Do you prefer to study alone or with others?",
-                "What kind of music do you enjoy listening to?",
-                "How do you usually spend your weekends?",
-            ],
-            "part2": [
-                "Describe a memorable holiday you have had.",
-                "Talk about a book you have read recently.",
-                "Describe a person who has influenced you.",
-                "Talk about a place you would like to visit.",
-                "Describe a time when you helped someone.",
-            ],
-            "part3": [
-                "What are the benefits of international travel?",
-                "How does technology affect the way people communicate?",
-                "What are the advantages and disadvantages of living in a big city?",
-                "How can governments encourage people to live more sustainably?",
-                "Why is it important to preserve cultural heritage?",
-            ],
+            "part1": PART1_QUESTIONS,
+            "part2": PART2_QUESTIONS,
+            "part3": PART3_QUESTIONS,
         }
         for part, table in PART_TABLES.items():
             cursor.execute(f"SELECT COUNT(*) FROM {table}")

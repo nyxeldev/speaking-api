@@ -65,12 +65,14 @@ def get_metrics():
     }
 
 
-def get_all_questions(part=None):
+def get_all_questions(part=None, random_order=False, limit=None):
+    order_clause = "ORDER BY RANDOM()" if random_order else "ORDER BY id"
+    limit_clause = f"LIMIT {int(limit)}" if limit else ""
     with get_db() as conn:
         cursor = conn.cursor()
         if part:
             table = _table_for(part)
-            cursor.execute(f"SELECT id, question FROM {table} ORDER BY id")
+            cursor.execute(f"SELECT id, question FROM {table} {order_clause} {limit_clause}")
             questions = [{"id": row[0], "question": row[1]} for row in cursor.fetchall()]
         else:
             questions = []

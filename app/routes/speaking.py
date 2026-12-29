@@ -21,6 +21,11 @@ router = APIRouter(prefix="/api/speaking", tags=["speaking"])
 
 Part = Literal["part1", "part2", "part3"]
 
+# How many random questions a practice session shows at once, so users get
+# a fresh, manageable set each visit instead of paging through every
+# question in the bank.
+QUESTIONS_PER_SESSION = 10
+
 
 # NOTE: literal-path routes (all-questions, search, count, metrics, import, visit)
 # must be declared before the generic "/{part}" routes below, otherwise FastAPI
@@ -61,7 +66,7 @@ async def get_admin_metrics():
 
 @router.get("/{part}")
 async def get_part_questions(part: Part):
-    questions = get_all_questions(part)
+    questions = get_all_questions(part, random_order=True, limit=QUESTIONS_PER_SESSION)
     return {"questions": [q["question"] for q in questions]}
 
 
