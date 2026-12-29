@@ -1,7 +1,11 @@
 import os
+from pathlib import Path
+
 from dotenv import load_dotenv
 
-load_dotenv()
+# Explicit path so the .env file is found regardless of the process's
+# working directory (some hosts run the app from a different cwd).
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 
 def _require(name: str) -> str:
